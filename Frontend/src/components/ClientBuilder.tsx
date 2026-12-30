@@ -203,6 +203,9 @@ export default function ClientBuilder({ onReceiptOpen, onPriceChange, onLineItem
   const [hasStartedSelection, setHasStartedSelection] = useState(false);
   const [previewSurface, setPreviewSurface] = useState<LaptopSurface | null>(null);
   const [previewImageUrl, setPreviewImageUrl] = useState<string>('');
+  const [previewBackground, setPreviewBackground] = useState<string>('');
+  const [previewDeviceType, setPreviewDeviceType] = useState<'laptop' | 'phone' | 'controller' | 'others'>('laptop');
+  const [previewTitle, setPreviewTitle] = useState<string>('');
   const [laptopTextToggle, setLaptopTextToggle] = useState<Record<LaptopSurface, boolean>>({
     'top-lid': false,
     'keyboard-deck': false,
@@ -664,6 +667,21 @@ export default function ClientBuilder({ onReceiptOpen, onPriceChange, onLineItem
   const handlePreviewClose = () => {
     setPreviewSurface(null);
     setPreviewImageUrl('');
+    setPreviewBackground('');
+    setPreviewTitle('');
+    setPreviewDeviceType('laptop');
+  };
+
+  const openDesignPreview = (
+    deviceType: 'laptop' | 'phone' | 'controller' | 'others',
+    imageUrl: string,
+    options?: { background?: string; surface?: LaptopSurface; title?: string },
+  ) => {
+    setPreviewDeviceType(deviceType);
+    setPreviewImageUrl(imageUrl || '');
+    setPreviewBackground(options?.background || '');
+    setPreviewSurface(options?.surface ?? 'top-lid');
+    setPreviewTitle(options?.title || '');
   };
 
   const handleSubmit = async () => {
@@ -935,6 +953,8 @@ export default function ClientBuilder({ onReceiptOpen, onPriceChange, onLineItem
         ? phoneDesignPreviewUrl
         : '';
 
+    const phonePreviewBackground = phoneDesignSourceMode === 'color' ? phoneDesignPreviewUrl || '#ffffff' : '';
+
     return (
       <div className="builder-panel space-y-6 rounded-3xl border border-black/10 bg-white p-5 shadow-sm sm:p-6">
         <div>
@@ -1037,12 +1057,21 @@ export default function ClientBuilder({ onReceiptOpen, onPriceChange, onLineItem
               </label>
 
               {phoneArtworkPreviewUrl ? (
-                <div className="overflow-hidden rounded-2xl border border-black/10 bg-[#f7f7f5]">
-                  <img
-                    src={phoneArtworkPreviewUrl}
-                    alt="Phone uploaded artwork preview"
-                    className="h-40 w-full object-cover"
-                  />
+                <div className="space-y-3">
+                  <div className="overflow-hidden rounded-2xl border border-black/10 bg-[#f7f7f5]">
+                    <img
+                      src={phoneArtworkPreviewUrl}
+                      alt="Phone uploaded artwork preview"
+                      className="h-40 w-full object-cover"
+                    />
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => openDesignPreview('phone', phoneArtworkPreviewUrl, { background: phonePreviewBackground, title: 'Phone design preview' })}
+                    className="inline-flex items-center gap-2 rounded-full border border-black/10 bg-white px-3 py-2 text-xs font-bold text-black transition hover:border-black/30"
+                  >
+                    <i className="bx bx-show-alt" /> Preview selected design
+                  </button>
                 </div>
               ) : null}
             </div>
@@ -1061,13 +1090,22 @@ export default function ClientBuilder({ onReceiptOpen, onPriceChange, onLineItem
                   </div>
                   <div className="flex items-center justify-between gap-3">
                     <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-black/60">Selected artwork</span>
-                    <button
-                      type="button"
-                      onClick={() => onCatalogOpen('phone')}
-                      className="rounded-full border border-black/10 bg-[#f7f7f5] px-3 py-1.5 text-xs font-semibold text-black transition hover:border-black/30"
-                    >
-                      Change design
-                    </button>
+                    <div className="flex gap-2">
+                      <button
+                        type="button"
+                        onClick={() => openDesignPreview('phone', phoneArtworkCatalog || phoneDesignPreviewUrl, { background: phonePreviewBackground, title: 'Phone design preview' })}
+                        className="rounded-full border border-black/10 bg-[#f7f7f5] px-3 py-1.5 text-xs font-semibold text-black transition hover:border-black/30"
+                      >
+                        Preview
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => onCatalogOpen('phone')}
+                        className="rounded-full border border-black/10 bg-[#f7f7f5] px-3 py-1.5 text-xs font-semibold text-black transition hover:border-black/30"
+                      >
+                        Change design
+                      </button>
+                    </div>
                   </div>
                 </>
               ) : (
@@ -1091,6 +1129,14 @@ export default function ClientBuilder({ onReceiptOpen, onPriceChange, onLineItem
                   aria-label="Phone color design preview"
                 />
               </div>
+
+              <button
+                type="button"
+                onClick={() => openDesignPreview('phone', '', { background: phoneDesignPreviewUrl || '#ffffff', title: 'Phone design preview' })}
+                className="inline-flex items-center gap-2 rounded-full border border-black/10 bg-white px-3 py-2 text-xs font-bold text-black transition hover:border-black/30"
+              >
+                <i className="bx bx-show-alt" /> Preview selected design
+              </button>
 
               <div className="flex gap-1 rounded-xl bg-[#efefef] p-1 w-auto">
                 <button
@@ -1704,6 +1750,44 @@ export default function ClientBuilder({ onReceiptOpen, onPriceChange, onLineItem
                           )}
                         </div>
                       )}
+
+                      {(surfaceDesignSourceMode[surface] === 'gallery' || surfaceDesignSourceMode[surface] === 'upload' || surfaceDesignSourceMode[surface] === 'color') && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const activeSurfaceLabel = LAPTOP_SURFACES.find((item) => item.value === surface)?.label || 'Laptop surface';
+                            const selectedPreviewUrl = surfaceDesignSourceMode[surface] === 'gallery'
+                              ? (laptopArtworkCatalog[surface] || '')
+                              : surfaceDesignSourceMode[surface] === 'upload'
+                              ? (surfaceDesigns[surface]?.previewUrl || '')
+                              : '';
+                            const selectedBackground = surfaceDesignSourceMode[surface] === 'color'
+                              ? (surfaceColorDesignType[surface] === 'gradient'
+                                ? `linear-gradient(to ${surfaceGradientDirection[surface]}, ${surfaceGradientColor1[surface]}, ${surfaceGradientColor2[surface]})`
+                                : surfaceSolidColor[surface])
+                              : '';
+
+                            if (surfaceDesignSourceMode[surface] === 'color') {
+                              openDesignPreview('laptop', '', {
+                                surface,
+                                background: selectedBackground,
+                                title: `${activeSurfaceLabel} surface preview`,
+                              });
+                              return;
+                            }
+
+                            if (selectedPreviewUrl) {
+                              openDesignPreview('laptop', selectedPreviewUrl, {
+                                surface,
+                                title: `${activeSurfaceLabel} surface preview`,
+                              });
+                            }
+                          }}
+                          className="inline-flex items-center gap-2 rounded-full border border-black/10 bg-white px-3 py-2 text-xs font-bold text-black transition hover:border-black/30"
+                        >
+                          <i className="bx bx-show-alt" /> Preview selected design
+                        </button>
+                      )}
                     </div>
 
                     <div className="grid gap-4 sm:grid-cols-2">
@@ -2256,6 +2340,15 @@ export default function ClientBuilder({ onReceiptOpen, onPriceChange, onLineItem
                     <span>{controllerArtworkLabel}</span>
                     <span className="text-black/60">Browse</span>
                   </label>
+                  {controllerArtworkFile && (
+                    <button
+                      type="button"
+                      onClick={() => openDesignPreview('controller', URL.createObjectURL(controllerArtworkFile), { title: 'Controller design preview' })}
+                      className="inline-flex items-center gap-2 rounded-full border border-black/10 bg-white px-3 py-2 text-xs font-bold text-black transition hover:border-black/30"
+                    >
+                      <i className="bx bx-show-alt" /> Preview selected design
+                    </button>
+                  )}
                 </label>
               )}
 
@@ -2278,6 +2371,22 @@ export default function ClientBuilder({ onReceiptOpen, onPriceChange, onLineItem
                       </option>
                     ))}
                   </select>
+                  {controllerArtworkCatalog && (
+                    <button
+                      type="button"
+                      onClick={() => openDesignPreview('controller', '', {
+                        background: {
+                          'abstract-wave': 'linear-gradient(135deg, #38bdf8 0%, #a78bfa 45%, #f9a8d4 100%)',
+                          'neon-grid': 'linear-gradient(135deg, #0f172a 0%, #22d3ee 50%, #84cc16 100%)',
+                          'safari-print': 'linear-gradient(135deg, #facc15 0%, #f97316 30%, #15803d 100%)',
+                        }[controllerArtworkCatalog] || '#d4d4d8',
+                        title: 'Controller design preview',
+                      })}
+                      className="inline-flex items-center gap-2 rounded-full border border-black/10 bg-white px-3 py-2 text-xs font-bold text-black transition hover:border-black/30"
+                    >
+                      <i className="bx bx-show-alt" /> Preview selected design
+                    </button>
+                  )}
                 </label>
               )}
 
@@ -2290,6 +2399,14 @@ export default function ClientBuilder({ onReceiptOpen, onPriceChange, onLineItem
                       aria-label="Controller color design preview"
                     />
                   </div>
+
+                  <button
+                    type="button"
+                    onClick={() => openDesignPreview('controller', '', { background: controllerDesignPreviewUrl || '#ffffff', title: 'Controller design preview' })}
+                    className="inline-flex items-center gap-2 rounded-full border border-black/10 bg-white px-3 py-2 text-xs font-bold text-black transition hover:border-black/30"
+                  >
+                    <i className="bx bx-show-alt" /> Preview selected design
+                  </button>
 
                   <div className="flex gap-1 rounded-xl bg-[#efefef] p-1 w-auto">
                     <button
@@ -2975,10 +3092,13 @@ export default function ClientBuilder({ onReceiptOpen, onPriceChange, onLineItem
         </div>
       </div>
 
-      {previewSurface && previewImageUrl ? (
+      {previewSurface && (previewImageUrl || previewBackground) ? (
         <LaptopPreviewModal
           imageUrl={previewImageUrl}
+          background={previewBackground}
+          deviceType={previewDeviceType}
           surface={previewSurface}
+          title={previewTitle}
           onClose={handlePreviewClose}
         />
       ) : null}

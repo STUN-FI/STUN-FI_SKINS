@@ -62,6 +62,19 @@ export default function PremiumHomePage() {
 
   const closeMenu = () => setMenuOpen(false);
 
+  const handleSectionLink = (event: React.MouseEvent<HTMLAnchorElement>, sectionId: string) => {
+    event.preventDefault();
+    closeMenu();
+    const target = document.getElementById(sectionId);
+    if (!target) return;
+
+    window.history.pushState(null, '', `#${sectionId}`);
+    target.scrollIntoView({
+      behavior: prefersReducedMotion ? 'auto' : 'smooth',
+      block: 'start',
+    });
+  };
+
   return (
     <main className="min-h-screen overflow-x-hidden bg-white text-black">
       {showWelcomeModal ? (
@@ -113,7 +126,7 @@ export default function PremiumHomePage() {
         }`}
       >
         <div className="mx-auto flex min-h-20 max-w-[1400px] items-center justify-between gap-5 px-5 sm:px-8 lg:px-12">
-          <a href="#hero" className="flex items-center gap-3" aria-label="STUN-FI Skins home" onClick={closeMenu}>
+          <a href="#hero" className="flex items-center gap-3" aria-label="STUN-FI Skins home" onClick={(event) => handleSectionLink(event, 'hero')}>
             <Image
               src={isScrolled ? '/img/stunfi-logo-black.png' : '/img/stunfi-logo-white.png'}
               alt="STUN-FI logo"
@@ -139,8 +152,8 @@ export default function PremiumHomePage() {
 
           <nav className="hidden items-center gap-8 text-[0.68rem] font-semibold uppercase tracking-[0.18em] lg:flex" aria-label="Primary navigation">
             <a href="/customize" className="transition-opacity hover:opacity-60">Customize</a>
-            <a href="#gallery" className="transition-opacity hover:opacity-60">Gallery</a>
-            <a href="#how-it-works" className="transition-opacity hover:opacity-60">How It Works</a>
+            <a href="#gallery" onClick={(event) => handleSectionLink(event, 'gallery')} className="transition-opacity hover:opacity-60">Gallery</a>
+            <a href="#how-it-works" onClick={(event) => handleSectionLink(event, 'how-it-works')} className="transition-opacity hover:opacity-60">How It Works</a>
             <a href="/orders" className="transition-opacity hover:opacity-60">Track Your Order</a>
           </nav>
 
@@ -176,8 +189,8 @@ export default function PremiumHomePage() {
         {menuOpen ? (
           <nav className="border-t border-black/10 bg-white px-5 py-4 text-black shadow-xl lg:hidden" aria-label="Mobile navigation">
             <a href="/customize" onClick={closeMenu} className="block border-b border-black/10 py-3 text-xs font-bold uppercase tracking-[0.16em]">Customize</a>
-            <a href="#gallery" onClick={closeMenu} className="block border-b border-black/10 py-3 text-xs font-bold uppercase tracking-[0.16em]">Gallery</a>
-            <a href="#how-it-works" onClick={closeMenu} className="block border-b border-black/10 py-3 text-xs font-bold uppercase tracking-[0.16em]">How It Works</a>
+            <a href="#gallery" onClick={(event) => handleSectionLink(event, 'gallery')} className="block border-b border-black/10 py-3 text-xs font-bold uppercase tracking-[0.16em]">Gallery</a>
+            <a href="#how-it-works" onClick={(event) => handleSectionLink(event, 'how-it-works')} className="block border-b border-black/10 py-3 text-xs font-bold uppercase tracking-[0.16em]">How It Works</a>
             <a href="/orders" onClick={closeMenu} className="block py-3 text-xs font-bold uppercase tracking-[0.16em]">Track Your Order</a>
           </nav>
         ) : null}
@@ -206,7 +219,7 @@ export default function PremiumHomePage() {
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <a href="/customize" className="inline-flex min-h-14 w-full items-center justify-center bg-white px-9 text-[0.68rem] font-semibold uppercase tracking-[0.18em] text-black transition hover:bg-neutral-200 sm:w-auto">Design Your Skin</a>
               <a href="/orders" className="inline-flex min-h-14 w-full items-center justify-center border border-white/50 px-9 text-[0.68rem] font-semibold uppercase tracking-[0.18em] text-white transition hover:border-white hover:bg-white/10 sm:w-auto">Track Your Order</a>
-              <a href="#gallery" className="inline-flex min-h-14 w-full items-center justify-center border border-white/50 px-9 text-[0.68rem] font-semibold uppercase tracking-[0.18em] text-white transition hover:border-white hover:bg-white/10 sm:w-auto">Explore The Gallery</a>
+              <a href="#gallery" onClick={(event) => handleSectionLink(event, 'gallery')} className="inline-flex min-h-14 w-full items-center justify-center border border-white/50 px-9 text-[0.68rem] font-semibold uppercase tracking-[0.18em] text-white transition hover:border-white hover:bg-white/10 sm:w-auto">Explore The Gallery</a>
             </div>
           </div>
 
